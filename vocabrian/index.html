@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocabrian — Intelligent Vocabulary Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">📖</div>
+    <span class="logo-text">Vocab<em>rian</em></span>
+  </div>
+  <div class="header-right">
+    <div class="api-pill">
+      <div class="status-dot" id="status-dot-yt" title="YouTube API"></div>
+      <div class="status-dot" id="status-dot" title="AI API"></div>
+      <span id="status-text">not configured</span>
+    </div>
+    <button class="hdr-btn" onclick="toggleSavedPanel()">⭐ Saved (<span id="saved-count">0</span>)</button>
+  </div>
+</header>
+
+<!-- ════ MAIN ════ -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">✦ Supadata · Hyperbolic AI · No YouTube API Key Needed</div>
+    <h1>Vocabulary <span class="gradient-text">extracted,</span><br><em style="font-style:italic;font-weight:300;opacity:0.82">the way natives speak it.</em></h1>
+    <p class="hero-sub">Extract vocabulary the way a native speaker actually uses it. Aussie &amp; British English focus, bilingual EN/ID breakdowns, IPA, idioms, slang — powered by free transcript fetch + Hyperbolic AI.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">🟢 Beginner A1–A2</span>
+      <span class="hero-tag">🟡 Intermediate B1–B2</span>
+      <span class="hero-tag">🔴 Advanced C1–C2</span>
+      <span class="hero-tag">🎭 Idioms</span>
+      <span class="hero-tag">🔗 Phrasal Verbs</span>
+      <span class="hero-tag">🤙 Slang</span>
+      <span class="hero-tag">🇦🇺 Aussie / British</span>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+
+    <!-- ── API SETUP ── -->
+    <div class="card">
+      <div class="section-label">⚙ API Configuration</div>
+      <div class="setup-grid" style="margin-bottom:0.75rem;">
+        <div class="field">
+          <label>Hyperbolic API Key</label>
+          <input type="password" id="api-key" placeholder="sk-..." oninput="checkApiKey()">
+        </div>
+        <div class="field">
+          <label>YouTube Transcript</label>
+          <div style="display:flex;align-items:center;gap:6px;padding:9px 13px;background:var(--bg-mid);border:1px solid var(--b-dim);border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-green);">
+            <span style="font-size:9px;background:rgba(52,217,165,0.12);border:1px solid rgba(52,217,165,0.25);color:var(--c-green);padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">FREE</span>
+            <span style="color:var(--t-secondary);">Supadata API · no key needed</span>
+          </div>
+        </div>
+      </div>
+      <div class="setup-grid" style="margin-bottom:1.25rem;">
+        <div class="field">
+          <label>Selected Model</label>
+          <input type="text" id="selected-model-display" readonly style="background:var(--bg-raised);color:var(--c-blue);cursor:default;font-size:11.5px;">
+        </div>
+      </div>
+
+      <!-- MODEL PICKER -->
+      <div class="model-group">
+        <div class="model-group-label">⚡ DeepSeek</div>
+        <div class="model-grid">
+          <label class="model-card selected" onclick="selectModel(this,'deepseek-ai/DeepSeek-V3-0324')">
+            <input type="radio" name="model" value="deepseek-ai/DeepSeek-V3-0324" checked>
+            <div class="model-info">
+              <div class="model-name">DeepSeek-V3-0324</div>
+              <div class="model-desc">Best for vocab extraction, fast &amp; accurate</div>
+              <div class="model-badges"><span class="mbadge mb-rec">Recommended</span><span class="mbadge mb-fast">Fast</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'deepseek-ai/DeepSeek-R1-0528')">
+            <input type="radio" name="model" value="deepseek-ai/DeepSeek-R1-0528">
+            <div class="model-info">
+              <div class="model-name">DeepSeek-R1-0528</div>
+              <div class="model-desc">Deep reasoner, thorough analysis</div>
+              <div class="model-badges"><span class="mbadge mb-think">Thinking</span><span class="mbadge mb-new">Latest</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'deepseek-ai/DeepSeek-V3')">
+            <input type="radio" name="model" value="deepseek-ai/DeepSeek-V3">
+            <div class="model-info">
+              <div class="model-name">DeepSeek-V3</div>
+              <div class="model-desc">Stable, proven open-source</div>
+              <div class="model-badges"><span class="mbadge mb-fast">Stable</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'deepseek-ai/DeepSeek-R1')">
+            <input type="radio" name="model" value="deepseek-ai/DeepSeek-R1">
+            <div class="model-info">
+              <div class="model-name">DeepSeek-R1</div>
+              <div class="model-desc">Full chain-of-thought reasoner</div>
+              <div class="model-badges"><span class="mbadge mb-think">Thinking</span></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="model-group">
+        <div class="model-group-label">🔮 Qwen</div>
+        <div class="model-grid">
+          <label class="model-card" onclick="selectModel(this,'Qwen/Qwen3-Next-80B-A3B-Thinking')">
+            <input type="radio" name="model" value="Qwen/Qwen3-Next-80B-A3B-Thinking">
+            <div class="model-info">
+              <div class="model-name">Qwen3-Next 80B Thinking</div>
+              <div class="model-desc">Latest Qwen thinker</div>
+              <div class="model-badges"><span class="mbadge mb-think">Thinking</span><span class="mbadge mb-new">New</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'Qwen/Qwen3-Next-80B-A3B-Instruct')">
+            <input type="radio" name="model" value="Qwen/Qwen3-Next-80B-A3B-Instruct">
+            <div class="model-info">
+              <div class="model-name">Qwen3-Next 80B Instruct</div>
+              <div class="model-desc">Fast Qwen3 instruction model</div>
+              <div class="model-badges"><span class="mbadge mb-new">New</span><span class="mbadge mb-fast">Fast</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'Qwen/Qwen3-Coder-480B-A35B-Instruct')">
+            <input type="radio" name="model" value="Qwen/Qwen3-Coder-480B-A35B-Instruct">
+            <div class="model-info">
+              <div class="model-name">Qwen3-Coder 480B</div>
+              <div class="model-desc">Massive model, great structured output</div>
+              <div class="model-badges"><span class="mbadge mb-big">480B</span></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="model-group">
+        <div class="model-group-label">🦙 Meta / OpenAI</div>
+        <div class="model-grid">
+          <label class="model-card" onclick="selectModel(this,'meta-llama/Llama-3.3-70B-Instruct')">
+            <input type="radio" name="model" value="meta-llama/Llama-3.3-70B-Instruct">
+            <div class="model-info">
+              <div class="model-name">Llama 3.3 70B</div>
+              <div class="model-desc">Meta's 70B, solid &amp; capable</div>
+              <div class="model-badges"><span class="mbadge mb-fast">Fast</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'gpt-oss-120b')">
+            <input type="radio" name="model" value="gpt-oss-120b">
+            <div class="model-info">
+              <div class="model-name">GPT-OSS 120B</div>
+              <div class="model-desc">OpenAI open-weight, big model</div>
+              <div class="model-badges"><span class="mbadge mb-new">New</span><span class="mbadge mb-big">120B</span></div>
+            </div>
+          </label>
+          <label class="model-card" onclick="selectModel(this,'meta-llama/Llama-3.1-8B-Instruct')">
+            <input type="radio" name="model" value="meta-llama/Llama-3.1-8B-Instruct">
+            <div class="model-info">
+              <div class="model-name">Llama 3.1 8B</div>
+              <div class="model-desc">Fastest, lightest option</div>
+              <div class="model-badges"><span class="mbadge mb-fast">Fastest</span></div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INPUT CARD ── -->
+    <div class="card">
+      <div class="tab-row">
+        <div class="tab active" onclick="switchTab('paste')">📋 Paste Transcript</div>
+        <div class="tab" onclick="switchTab('url')">▶ YouTube URL</div>
+      </div>
+
+      <!-- PASTE TAB -->
+      <div class="tab-content active" id="tab-paste">
+        <div class="field">
+          <textarea id="transcript-input" placeholder="Paste the YouTube transcript or subtitle text here…&#10;&#10;Cara manual: Buka video → klik ⋯ di bawah video → Show transcript → pilih semua → copy."></textarea>
+        </div>
+        <div class="info-tip">💡 YouTube → ⋯ di bawah video → Show transcript → Select all → Copy. Works on any video with captions.</div>
+      </div>
+
+      <!-- URL TAB -->
+      <div class="tab-content" id="tab-url">
+        <div class="url-section">
+
+          <!-- YouTube URL input -->
+          <div class="url-row">
+            <input type="text" id="url-input" placeholder="https://www.youtube.com/watch?v=..." oninput="clearVideoPreview()">
+            <button class="btn-sm" onclick="fetchTranscript()" id="fetch-btn">↓ Fetch</button>
+          </div>
+
+          <!-- Video Preview Card -->
+          <div class="video-preview" id="video-preview">
+            <div class="video-thumb-wrap" id="video-thumb-wrap">
+              <img id="video-thumb" src="" alt="Thumbnail">
+              <span class="video-duration" id="video-duration"></span>
+            </div>
+            <div class="video-meta">
+              <div class="video-title" id="video-title"></div>
+              <div class="video-channel" id="video-channel"></div>
+              <div class="video-stats-row">
+                <span class="video-stat" id="video-views"></span>
+                <span class="video-stat" id="video-likes"></span>
+              </div>
+              <div class="caption-track-badges" id="caption-badges"></div>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div id="fetch-status" class="fetch-status"></div>
+
+          <div class="info-tip">▶ Menggunakan Supadata API (gratis, tanpa API key) untuk fetch transcript langsung. Jika gagal, paste transcript manual: YouTube → ⋯ di bawah video → Show transcript → Select all → Copy.</div>
+        </div>
+      </div>
+
+      <!-- EXTRACTION OPTIONS -->
+      <div style="margin-top:1.25rem;">
+        <div class="section-label" style="margin-bottom:0.5rem;">Extraction Options</div>
+        <div class="chips-row">
+          <label class="chip active" id="chip-idioms">  <input type="checkbox" checked onchange="toggleChip(this,'chip-idioms')">  🎭 Idioms</label>
+          <label class="chip active" id="chip-phrasal"> <input type="checkbox" checked onchange="toggleChip(this,'chip-phrasal')"> 🔗 Phrasal Verbs</label>
+          <label class="chip active" id="chip-slang">   <input type="checkbox" checked onchange="toggleChip(this,'chip-slang')">   🤙 Slang</label>
+          <label class="chip active" id="chip-ipa">     <input type="checkbox" checked onchange="toggleChip(this,'chip-ipa')">     🔊 IPA</label>
+          <label class="chip active" id="chip-freq">    <input type="checkbox" checked onchange="toggleChip(this,'chip-freq')">    📊 Frequency</label>
+          <label class="chip active" id="chip-examples"><input type="checkbox" checked onchange="toggleChip(this,'chip-examples')">💬 Examples</label>
+          <label class="chip active" id="chip-notes">   <input type="checkbox" checked onchange="toggleChip(this,'chip-notes')">   📝 Usage Notes</label>
+          <label class="chip active" id="chip-register"><input type="checkbox" checked onchange="toggleChip(this,'chip-register')">🏷 Register</label>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="analyze-btn" onclick="analyze()" disabled>
+        🔍 Extract Vocabulary
+      </button>
+    </div>
+
+    <!-- ── LOADING ── -->
+    <div id="loading">
+      <div class="loading-orbit"></div>
+      <div class="loading-text" id="loading-text">Analysing transcript…</div>
+      <div class="loading-step" id="loading-step">Connecting to AI model…</div>
+      <div class="thinking-pill" id="thinking-badge" style="display:none;">🧠 Model is thinking deeply… this may take a bit longer</div>
+    </div>
+
+    <!-- ── ERROR ── -->
+    <div id="error-box"></div>
+
+    <!-- ── RESULTS ── -->
+    <div id="results">
+      <div class="stats-row" id="stats-row"></div>
+
+      <div class="toolbar">
+        <button class="filter-btn active" data-filter="all"          onclick="setFilter(this,'all')">All</button>
+        <button class="filter-btn" data-filter="beginner"            onclick="setFilter(this,'beginner')">🟢 Beginner</button>
+        <button class="filter-btn" data-filter="intermediate"        onclick="setFilter(this,'intermediate')">🟡 Intermediate</button>
+        <button class="filter-btn" data-filter="advanced"            onclick="setFilter(this,'advanced')">🔴 Advanced</button>
+        <button class="filter-btn" data-filter="idiom"               onclick="setFilter(this,'idiom')">🎭 Idioms</button>
+        <button class="filter-btn" data-filter="phrasal"             onclick="setFilter(this,'phrasal')">🔗 Phrasal</button>
+        <button class="filter-btn" data-filter="slang"               onclick="setFilter(this,'slang')">🤙 Slang</button>
+        <input class="search-input" placeholder="Search vocab…" oninput="searchVocab(this.value)">
+        <div class="toolbar-right">
+          <div class="view-toggle">
+            <button class="view-btn active" id="vbtn-grid" onclick="setView('grid')" title="Grid view">⊞</button>
+            <button class="view-btn" id="vbtn-list" onclick="setView('list')" title="List view">≡</button>
+          </div>
+          <button class="btn-sm" onclick="openQuiz()">🎯 Quiz</button>
+          <button class="btn-sm" onclick="exportCSV()">↓ CSV</button>
+          <button class="btn-sm" onclick="exportAnki()">↓ Anki</button>
+          <button class="btn-sm" onclick="exportPDF()">↓ PDF</button>
+        </div>
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid"></div>
+      <div class="vocab-list" id="vocab-list"></div>
+      <div class="no-results" id="no-results" style="display:none;">No vocabulary found for this filter.</div>
+    </div>
+
+  </div><!-- end main-wrap -->
+</main>
+
+<!-- ════ SAVED PANEL ════ -->
+<div id="saved-panel">
+  <div class="sp-header">
+    <h3>⭐ Saved Words</h3>
+    <button class="modal-close" onclick="toggleSavedPanel()">×</button>
+  </div>
+  <div class="sp-list" id="sp-list">
+    <div class="sp-empty">No saved words yet.<br>Tap ⭐ on any card to save it.</div>
+  </div>
+  <div class="sp-footer">
+    <button class="btn-sm" onclick="exportSavedCSV()">↓ CSV</button>
+    <button class="btn-sm" onclick="exportSavedAnki()">↓ Anki</button>
+    <button class="btn-sm" onclick="exportSavedPDF()">↓ PDF</button>
+    <button class="btn-sm" onclick="clearSaved()" style="margin-left:auto;">🗑 Clear</button>
+  </div>
+</div>
+
+<!-- ════ QUIZ MODAL ════ -->
+<div class="overlay" id="quiz-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeQuiz()">×</button>
+    <div id="quiz-content"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
